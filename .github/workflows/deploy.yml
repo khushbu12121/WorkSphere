@@ -32,11 +32,11 @@ jobs:
           - { name: worksphere-web, context: apps/web, target: "" }
           - { name: worksphere-analytics, context: services/analytics, target: "" }
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
         with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@v7
         with:
           context: ${{ matrix.context }}
           target: ${{ matrix.target }}
@@ -54,9 +54,9 @@ jobs:
     runs-on: ubuntu-latest
     environment: { name: staging, url: "https://${{ vars.STAGING_DOMAIN }}" }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Deploy over SSH
-        uses: appleboy/ssh-action@v1.2.0
+        uses: appleboy/ssh-action@v1.2.5
         with:
           host: ${{ secrets.STAGING_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
@@ -78,7 +78,7 @@ jobs:
     environment: { name: production, url: "https://${{ vars.PRODUCTION_DOMAIN }}" }   # required reviewers gate this job
     steps:
       - name: Deploy over SSH
-        uses: appleboy/ssh-action@v1.2.0
+        uses: appleboy/ssh-action@v1.2.5
         with:
           host: ${{ secrets.PRODUCTION_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
@@ -99,7 +99,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
-      - uses: appleboy/ssh-action@v1.2.0
+      - uses: appleboy/ssh-action@v1.2.5
         with:
           host: ${{ secrets.PRODUCTION_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
