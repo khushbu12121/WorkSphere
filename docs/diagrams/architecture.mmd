@@ -1,0 +1,33 @@
+flowchart TB
+  subgraph Client["Browser"]
+    UI["Next.js App Router UI<br/>TanStack Query · RHF+Zod · Recharts"]
+  end
+  subgraph Edge["Reverse proxy (nginx, HTTPS)"]
+    NGX["TLS · HSTS · rate limits<br/>/ → web · /api,/socket.io → api"]
+  end
+  subgraph App["Application tier"]
+    WEB["web (Next.js server)<br/>SSR landing/auth · rewrites /api/v1"]
+    API["api (Express modular monolith)<br/>/api/v1 · RBAC · tenant scoping · OCC<br/>workflow engine · Socket.IO · OpenAPI"]
+    WRK["worker (BullMQ)<br/>notifications · email · reminders · analytics<br/>retries · dead-letter · outbox sweeper"]
+    ANA["analytics (FastAPI)<br/>project health · workload · cycle time<br/>HMAC service auth · streaming CSV package"]
+  end
+  subgraph Data["Data tier (private network)"]
+    PG[("PostgreSQL 16<br/>system of record")]
+    RD[("Redis 7<br/>queues · pub/sub")]
+    S3[("MinIO / S3<br/>attachments")]
+  end
+  EXT["SMTP provider · billing sandbox webhooks · calendar clients (.ics)"]
+  UI -->|HTTPS| NGX --> WEB
+  NGX --> API
+  UI <-.->|WebSocket| NGX
+  WEB -->|/api/v1 rewrite| API
+  API --> PG
+  API -->|outbox dispatch| RD
+  API -->|signed HMAC| ANA
+  API --> S3
+  WRK --> RD
+  WRK --> PG
+  WRK -->|publish realtime| RD
+  RD -->|relay| API
+  WRK --> EXT
+  EXT -->|signed webhooks| API

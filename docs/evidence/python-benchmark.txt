@@ -1,0 +1,9 @@
+✔ correctness: streaming == in-memory on 5,000 rows {'total': 5000, 'done': 2248, 'overdue': 2267, 'median_cycle': 138.21, 'mean_cycle': 142.23}
+generated 200,000 rows (31.5 MB) in 1.5s
+(timings measured under tracemalloc, which slows Python ~2-3x)
+   chunk  dedupe       rows/s   seconds   peak MB  invalid
+    1000    True       17,851     11.20      24.4      200
+    5000    True       17,492     11.43      31.9      200
+   20000    True       16,622     12.03      62.4      200
+    5000   False       18,323     10.92      14.5      200
+without tracemalloc: 105,721 rows/s

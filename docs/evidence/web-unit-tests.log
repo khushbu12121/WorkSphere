@@ -1,0 +1,19 @@
+
+> @worksphere/web@1.0.0 lint
+> eslint .
+
+
+> @worksphere/web@1.0.0 typecheck
+> tsc --noEmit
+
+
+ RUN  v3.2.7 /home/claude/worksphere/apps/web
+
+ ✓ src/__tests__/components.test.tsx (9 tests) 148ms
+ ✓ src/__tests__/api.test.ts (4 tests) 8ms
+ ✓ src/__tests__/permissions-format.test.ts (4 tests) 2ms
+
+ Test Files  3 passed (3)
+      Tests  17 passed (17)
+   Start at  01:58:09
+   Duration  2.19s (transform 148ms, setup 114ms, collect 420ms, tests 158ms, environment 1.04s, prepare 130ms)

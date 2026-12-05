@@ -1,0 +1,135 @@
+# Production-like deployment (single VM). Prepared, NOT deployed.
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d
+# Images are pulled from a registry (built & pushed by .github/workflows/deploy.yml) — pin IMAGE_TAG per release.
+name: worksphere-prod
+
+x-api-env: &api-env
+  NODE_ENV: production
+  DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL}
+  REDIS_URL: redis://redis:6379
+  JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?set JWT_ACCESS_SECRET}
+  COOKIE_SECURE: "true"
+  APP_URL: https://${DOMAIN:?set DOMAIN}
+  CORS_ORIGINS: https://${DOMAIN}
+  SERVICE_SHARED_SECRET: ${SERVICE_SHARED_SECRET:?set SERVICE_SHARED_SECRET}
+  ANALYTICS_URL: http://analytics:8000
+  EMAIL_MODE: ${EMAIL_MODE:-smtp}
+  SMTP_URL: ${SMTP_URL:-}
+  EMAIL_FROM: ${EMAIL_FROM:-WorkSphere <no-reply@example.com>}
+  STORAGE_DRIVER: s3
+  S3_ENDPOINT: ${S3_ENDPOINT:-minio}
+  S3_PORT: ${S3_PORT:-9000}
+  S3_USE_SSL: ${S3_USE_SSL:-false}
+  S3_ACCESS_KEY: ${S3_ACCESS_KEY:?set S3_ACCESS_KEY}
+  S3_SECRET_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY}
+  S3_BUCKET: ${S3_BUCKET:-worksphere}
+  WEBHOOK_SECRET: ${WEBHOOK_SECRET:?set WEBHOOK_SECRET}
+  CHAOS_ENABLED: "false"
+  LOG_LEVEL: info
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "20m", max-file: "5" }
+
+services:
+  proxy:
+    image: nginx:1.27-alpine
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/nginx/conf.d:/etc/nginx/conf.d:ro
+      - certs:/etc/letsencrypt:ro
+      - acme:/var/www/certbot:ro
+    depends_on: [web, api]
+    networks: [frontend]
+    logging: *logging
+    restart: unless-stopped
+
+  certbot:                                   # HTTPS: obtains/renews Let's Encrypt certificates (see docs/deployment.md)
+    image: certbot/certbot:latest
+    volumes: [certs:/etc/letsencrypt, acme:/var/www/certbot]
+    entrypoint: ["sh", "-c", "trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done"]
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: ${POSTGRES_DB:-worksphere}
+    volumes: [pgdata:/var/lib/postgresql/data, ./backups:/backups]
+    networks: [backend]                      # no published port: database is not reachable from the internet
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"], interval: 10s, timeout: 3s, retries: 10 }
+    logging: *logging
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes: [redisdata:/data]
+    networks: [backend]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 10s, timeout: 3s, retries: 10 }
+    logging: *logging
+    restart: unless-stopped
+
+  minio:
+    image: pgsty/silo:latest
+    command: server /data
+    environment: { MINIO_ROOT_USER: "${S3_ACCESS_KEY}", MINIO_ROOT_PASSWORD: "${S3_SECRET_KEY}" }
+    volumes: [miniodata:/data]
+    networks: [backend]
+    logging: *logging
+    restart: unless-stopped
+
+  analytics:
+    image: ${REGISTRY:-ghcr.io/your-org}/worksphere-analytics:${IMAGE_TAG:?set IMAGE_TAG}
+    environment: { SERVICE_SHARED_SECRET: "${SERVICE_SHARED_SECRET}", ALLOWED_CLIENTS: worksphere-api }
+    networks: [backend]
+    deploy: { resources: { limits: { cpus: "1.0", memory: 512M } } }
+    logging: *logging
+    restart: unless-stopped
+
+  migrate:
+    image: ${REGISTRY:-ghcr.io/your-org}/worksphere-api:${IMAGE_TAG}
+    command: ["node", "dist/db/migrate.js"]
+    environment: *api-env
+    depends_on: { postgres: { condition: service_healthy } }
+    networks: [backend]
+    restart: "no"
+
+  api:
+    image: ${REGISTRY:-ghcr.io/your-org}/worksphere-api:${IMAGE_TAG}
+    environment: *api-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    networks: [backend, frontend]
+    deploy: { replicas: 1, resources: { limits: { cpus: "1.0", memory: 768M } } }
+    logging: *logging
+    restart: unless-stopped
+
+  worker:
+    image: ${REGISTRY:-ghcr.io/your-org}/worksphere-worker:${IMAGE_TAG}
+    environment: *api-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    networks: [backend]
+    stop_grace_period: 30s
+    deploy: { resources: { limits: { cpus: "0.5", memory: 512M } } }
+    logging: *logging
+    restart: unless-stopped
+
+  web:
+    image: ${REGISTRY:-ghcr.io/your-org}/worksphere-web:${IMAGE_TAG}
+    depends_on: [api]
+    networks: [frontend]
+    deploy: { resources: { limits: { cpus: "0.5", memory: 512M } } }
+    logging: *logging
+    restart: unless-stopped
+
+networks:
+  backend: { internal: true }               # no egress/ingress except via api/worker
+  frontend: {}
+
+volumes: { pgdata: {}, redisdata: {}, miniodata: {}, certs: {}, acme: {} }

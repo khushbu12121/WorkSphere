@@ -1,0 +1,16 @@
+
+Running 11 tests using 1 worker
+
+  ✓   1 [chromium] › e2e/journeys.spec.ts:6:5 › unauthenticated users are redirected to login (417ms)
+  ✓   2 [chromium] › e2e/journeys.spec.ts:11:5 › invalid credentials show a safe error (606ms)
+  ✓   3 [chromium] › e2e/journeys.spec.ts:19:5 › owner sees a live dashboard built from real data (987ms)
+  ✓   4 [chromium] › e2e/journeys.spec.ts:26:5 › project manager creates a project and a task, then moves it across the board (2.3s)
+  ✓   5 [chromium] › e2e/journeys.spec.ts:53:5 › capstone: concurrent edits are detected — the second save is rejected, not silently applied (3.4s)
+  ✓   6 [chromium] › e2e/journeys.spec.ts:93:5 › auditor has a read-only experience (1.3s)
+  ✓   7 [chromium] › e2e/journeys.spec.ts:104:5 › team member does not see restricted areas (1.0s)
+  ✓   8 [chromium] › e2e/journeys.spec.ts:112:5 › organization switching shows only the selected tenant's data (1.3s)
+  ✓   9 [chromium] › e2e/journeys.spec.ts:121:5 › cross-tenant URL access is rejected (928ms)
+  ✓  10 [chromium] › e2e/journeys.spec.ts:130:5 › real-time: a task created by a teammate appears without reloading (2.4s)
+  ✓  11 [mobile] › e2e/responsive.spec.ts:4:5 › mobile layout: navigation drawer works (1.2s)
+
+  11 passed (16.8s)

@@ -1,0 +1,13 @@
+All checks passed!
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/claude/worksphere/services/analytics
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collected 29 items
+
+tests/test_api.py ............                                           [ 41%]
+tests/test_processing.py .................                               [100%]
+
+============================== 29 passed in 0.51s ==============================

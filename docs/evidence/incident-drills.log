@@ -1,0 +1,35 @@
+WorkSphere incident drills — 2026-12-04T20:29:35Z — target http://localhost:4000
+
+── Drill 1: database latency ─────────────────────────────
+with 12s injected latency → {"error":{"code":"REQUEST_TIMEOUT","message":"The service is temporarily slow. Please retry.","requestId":"e7862a36-6ebf-46c7-8d5c-58b5f45f83e7"}} HTTP503  (answered in 10010 ms, REQUEST_TIMEOUT_MS bound)
+readiness: {"status":"unavailable","checks":{"database":"down","redis":"up"}}
+after recovery → HTTP200
+
+── Drill 2: Redis outage (job enqueue) ───────────────────
+task created during outage: 186f56b0-b8cb-4bd4-b365-6b61d29a73f8 (request succeeded)
+job ledger PENDING: 1
+sweep after recovery: {"redispatched":1}
+dev1 notifications for that task: 1 (expected 1)
+
+── Drill 3: duplicate background jobs ────────────────────
+re-sweeping the same outbox twice more…
+dev1 notifications for that task: 1 (expected still 1)
+
+── Drill 4: external email failure ───────────────────────
+invitation created while email provider is down: ee8e920b-ba14-45c3-9052-92cc82cddcde (API unaffected)
+waiting for retries with exponential backoff (2s,4s,8s,16s)…
+dead-lettered: [{"id":"1080e557-e573-4df2-9425-b2a40cc56df4","status":"DEAD","attempts":5,"lastError":"Simulated email provider outage (503)"}]
+manual retry after recovery: {"id":"1080e557-e573-4df2-9425-b2a40cc56df4","status":"PENDING","attempts":0}
+final job status: ["COMPLETED"]
+
+── Drill 5+7: stale update / simultaneous edits ──────────
+PM  (sent version 1) → HTTP200 saved as v2 status IN_REVIEW
+DEV (sent version 1) → HTTP409 STALE_UPDATE (currentVersion 2)
+activity entries: task.updated, workflow.status_changed, task.created
+
+── Drill 6: cross-tenant access attempt ──────────────────
+Globex token + Acme org header → HTTP403
+Globex token + own org, Acme task id → HTTP404
+Globex PATCH of Acme task → HTTP404
+
+done.

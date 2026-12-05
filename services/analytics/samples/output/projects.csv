@@ -1,0 +1,21 @@
+project_id,project_name,total_tasks,completed,open,blocked,overdue,completion_rate,on_time_rate,health_score,health
+p19,Project 19,10,5,5,1,5,50.0,100.0,35,off_track
+p15,Project 15,15,4,11,1,9,26.7,75.0,39,off_track
+p7,Project 7,18,5,13,0,13,27.8,100.0,48,off_track
+p4,Project 4,16,6,10,1,9,37.5,100.0,51,at_risk
+p11,Project 11,14,4,10,0,9,28.6,100.0,52,at_risk
+p2,Project 2,17,12,5,0,5,70.6,91.7,52,at_risk
+p8,Project 8,19,10,9,3,7,52.6,90.0,54,at_risk
+p9,Project 9,21,10,11,0,10,47.6,100.0,54,at_risk
+p10,Project 10,26,11,15,0,13,42.3,90.9,55,at_risk
+p6,Project 6,17,5,12,0,10,29.4,100.0,55,at_risk
+p1,Project 1,13,4,9,1,7,30.8,75.0,56,at_risk
+p16,Project 16,14,6,8,2,6,42.9,100.0,56,at_risk
+p20,Project 20,15,5,10,0,8,33.3,80.0,57,at_risk
+p12,Project 12,5,1,4,0,3,20.0,100.0,58,at_risk
+p13,Project 13,17,6,11,1,8,35.3,83.3,59,at_risk
+p17,Project 17,10,1,9,0,6,10.0,100.0,61,at_risk
+p3,Project 3,12,7,5,1,3,58.3,100.0,65,at_risk
+p5,Project 5,13,5,8,0,5,38.5,80.0,66,at_risk
+p14,Project 14,17,8,9,0,4,47.1,100.0,75,on_track
+p18,Project 18,8,6,2,0,1,75.0,83.3,75,on_track

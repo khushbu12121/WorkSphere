@@ -1,0 +1,110 @@
+# Release pipeline — PREPARED, NOT ACTIVATED.
+# Nothing here runs until you push a tag / dispatch it AND configure the repository secrets and
+# environments listed in docs/deployment.md ("staging" and "production" with required reviewers).
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      action: { description: "deploy or rollback", type: choice, options: [deploy, rollback], default: deploy }
+      image_tag: { description: "Image tag to deploy / roll back to (e.g. v1.2.3)", required: true }
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRY: ghcr.io/${{ github.repository_owner }}
+  TAG: ${{ inputs.image_tag || github.ref_name }}
+
+jobs:
+  publish:
+    name: Build & publish images
+    if: github.event_name == 'push' || inputs.action == 'deploy'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { name: worksphere-api, context: apps/api, target: api }
+          - { name: worksphere-worker, context: apps/api, target: worker }
+          - { name: worksphere-web, context: apps/web, target: "" }
+          - { name: worksphere-analytics, context: services/analytics, target: "" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          target: ${{ matrix.target }}
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ matrix.name }}:${{ env.TAG }}
+          build-args: |
+            API_INTERNAL_URL=http://api:4000
+            NEXT_PUBLIC_WS_URL=${{ vars.PUBLIC_WS_URL }}
+          provenance: true
+          sbom: true
+
+  staging:
+    name: Deploy to staging
+    needs: publish
+    runs-on: ubuntu-latest
+    environment: { name: staging, url: "https://${{ vars.STAGING_DOMAIN }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.STAGING_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script: |
+            cd /opt/worksphere
+            echo "${{ env.TAG }}" > .previous_tag.new; cp -f .current_tag .previous_tag 2>/dev/null || true; mv .previous_tag.new .current_tag
+            IMAGE_TAG=${{ env.TAG }} docker compose -f docker-compose.prod.yml --env-file .env.production pull
+            scripts/backup.sh docker-compose.prod.yml
+            IMAGE_TAG=${{ env.TAG }} docker compose -f docker-compose.prod.yml --env-file .env.production up -d --remove-orphans
+      - name: Smoke test
+        run: |
+          for i in $(seq 1 30); do curl -fsS "https://${{ vars.STAGING_DOMAIN }}/health" && exit 0; sleep 5; done; exit 1
+
+  production:
+    name: Deploy to production (manual approval)
+    needs: staging
+    runs-on: ubuntu-latest
+    environment: { name: production, url: "https://${{ vars.PRODUCTION_DOMAIN }}" }   # required reviewers gate this job
+    steps:
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.PRODUCTION_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script: |
+            cd /opt/worksphere
+            cp -f .current_tag .previous_tag 2>/dev/null || true; echo "${{ env.TAG }}" > .current_tag
+            scripts/backup.sh docker-compose.prod.yml
+            IMAGE_TAG=${{ env.TAG }} docker compose -f docker-compose.prod.yml --env-file .env.production pull
+            IMAGE_TAG=${{ env.TAG }} docker compose -f docker-compose.prod.yml --env-file .env.production up -d --remove-orphans
+      - name: Smoke test
+        run: |
+          for i in $(seq 1 30); do curl -fsS "https://${{ vars.PRODUCTION_DOMAIN }}/health" && exit 0; sleep 5; done; exit 1
+
+  rollback:
+    name: Roll back production to a previous image tag
+    if: github.event_name == 'workflow_dispatch' && inputs.action == 'rollback'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.PRODUCTION_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script: |
+            cd /opt/worksphere
+            IMAGE_TAG=${{ inputs.image_tag }} docker compose -f docker-compose.prod.yml --env-file .env.production up -d --remove-orphans
+            echo "${{ inputs.image_tag }}" > .current_tag

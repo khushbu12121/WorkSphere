@@ -1,0 +1,26 @@
+sequenceDiagram
+  autonumber
+  participant B as Browser (user A)
+  participant A as Express API
+  participant P as PostgreSQL
+  participant R as Redis/BullMQ
+  participant W as Worker
+  participant O as Other members (Socket.IO)
+  B->>A: PATCH /api/v1/tasks/:id {version: 3, status: DONE} + Bearer + X-Org-Id
+  A->>P: verify membership(org, user) → role
+  A->>P: BEGIN
+  A->>P: UPDATE tasks SET …, version = version+1 WHERE id AND org_id AND version = 3
+  alt 0 rows (someone saved v4 first)
+    A->>P: ROLLBACK
+    A-->>B: 409 STALE_UPDATE {currentVersion: 4, current}
+  else updated
+    A->>P: INSERT activity_events (field-level changes)
+    A->>P: workflow rules → progress recalculation, INSERT job_records (idempotency keys)
+    A->>P: COMMIT
+    A->>R: add jobs (jobId = idempotency key) — if Redis is down rows stay PENDING
+    A-->>B: 200 {version: 4} + ETag
+    A-->>O: task:updated (org room)
+    R->>W: deliver job (retries with backoff)
+    W->>P: INSERT notifications ON CONFLICT (idempotency_key) DO NOTHING
+    W->>R: publish notification:new → API relays to user room
+  end

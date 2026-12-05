@@ -1,0 +1,44 @@
+node_modules/
+dist/
+.next/
+coverage/
+storage/
+test-results/
+playwright-report/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+.env
+.env.*
+!.env.example
+!infra/env/*.example
+backups/
+*.log
+.DS_Store
+
+# Python virtual environments
+.venv/
+venv/
+
+# Local backups
+*.bak
+*.backup
+*.old
+
+# Python and test coverage
+.coverage
+htmlcov/
+.mypy_cache/
+
+# Local secrets and certificates
+*.pem
+*.p12
+*.pfx
+
+# Keep project test evidence logs
+!docs/evidence/
+!docs/evidence/*.log
+
+# TypeScript build cache
+*.tsbuildinfo

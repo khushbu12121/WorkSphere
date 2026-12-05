@@ -1,0 +1,10 @@
+# Default reviewers (replace @your-org/... with real teams before enabling branch protection)
+*                         @your-org/worksphere-maintainers
+/apps/api/                @your-org/backend
+/apps/api/src/db/         @your-org/backend @your-org/dba
+/apps/api/drizzle/        @your-org/backend @your-org/dba
+/apps/web/                @your-org/frontend
+/services/analytics/      @your-org/data
+/.github/                 @your-org/devops
+/infra/                   @your-org/devops
+/docker-compose*.yml      @your-org/devops

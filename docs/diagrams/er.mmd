@@ -1,0 +1,300 @@
+erDiagram
+    organizations ||--o{ memberships : has
+    users ||--o{ memberships : joins
+
+    organizations ||--o{ teams : owns
+    organizations ||--o{ team_members : scopes
+    teams ||--o{ team_members : contains
+    users ||--o{ team_members : joins
+
+    organizations ||--o{ invitations : issues
+    users ||--o{ invitations : invites
+
+    organizations ||--o{ projects : owns
+    users ||--o{ projects : manages
+    projects ||--o{ project_members : has
+    organizations ||--o{ project_members : scopes
+    users ||--o{ project_members : joins
+
+    organizations ||--o{ milestones : owns
+    projects ||--o{ milestones : contains
+
+    organizations ||--o{ tasks : owns
+    projects ||--o{ tasks : contains
+    milestones ||--o{ tasks : groups
+    users ||--o{ tasks : assigned_to
+    users ||--o{ tasks : reports
+
+    organizations ||--o{ subtasks : owns
+    tasks ||--o{ subtasks : contains
+
+    organizations ||--o{ comments : owns
+    tasks ||--o{ comments : receives
+    projects ||--o{ comments : receives
+    users ||--o{ comments : authors
+
+    organizations ||--o{ attachments : owns
+    tasks ||--o{ attachments : contains
+    users ||--o{ attachments : uploads
+
+    organizations ||--o{ notifications : owns
+    users ||--o{ notifications : receives
+
+    organizations ||--o{ workflow_rules : configures
+
+    organizations ||--o{ activity_events : records
+    organizations ||--o{ audit_logs : records
+
+    users ||--o{ refresh_tokens : holds
+
+    users {
+        uuid id PK
+        text email UK
+        text name
+        text password_hash
+        boolean is_platform_admin
+        timestamptz last_login_at
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    organizations {
+        uuid id PK
+        text name
+        text slug UK
+        text plan
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    memberships {
+        uuid id PK
+        uuid org_id FK
+        uuid user_id FK
+        org_role role
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    teams {
+        uuid id PK
+        uuid org_id FK
+        text name
+        text description
+        timestamptz created_at
+    }
+
+    team_members {
+        uuid team_id PK, FK
+        uuid user_id PK, FK
+        uuid org_id FK
+        timestamptz added_at
+    }
+
+    invitations {
+        uuid id PK
+        uuid org_id FK
+        text email
+        org_role role
+        text token_hash UK
+        invitation_status status
+        uuid invited_by_id FK
+        timestamptz expires_at
+        timestamptz accepted_at
+        timestamptz created_at
+    }
+
+    projects {
+        uuid id PK
+        uuid org_id FK
+        text name
+        text key
+        text description
+        project_status status
+        timestamptz start_date
+        timestamptz due_date
+        uuid manager_id FK
+        int progress
+        int task_counter
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    project_members {
+        uuid project_id PK, FK
+        uuid user_id PK, FK
+        uuid org_id FK
+        timestamptz added_at
+    }
+
+    milestones {
+        uuid id PK
+        uuid org_id FK
+        uuid project_id FK
+        text name
+        timestamptz due_date
+        milestone_status status
+        timestamptz completed_at
+        timestamptz created_at
+    }
+
+    tasks {
+        uuid id PK
+        uuid org_id FK
+        uuid project_id FK
+        uuid milestone_id FK
+        int number
+        text title
+        text description
+        task_status status
+        task_priority priority
+        text category
+        text_array labels
+        uuid assignee_id FK
+        uuid reporter_id FK
+        timestamptz due_date
+        timestamptz started_at
+        timestamptz completed_at
+        double position
+        int version
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    subtasks {
+        uuid id PK
+        uuid org_id FK
+        uuid task_id FK
+        text title
+        boolean done
+        timestamptz created_at
+    }
+
+    comments {
+        uuid id PK
+        uuid org_id FK
+        uuid task_id FK
+        uuid project_id FK
+        uuid author_id FK
+        text body
+        timestamptz created_at
+    }
+
+    attachments {
+        uuid id PK
+        uuid org_id FK
+        uuid task_id FK
+        text file_name
+        text mime_type
+        int size
+        text storage_key UK
+        uuid uploaded_by_id FK
+        timestamptz created_at
+    }
+
+    notifications {
+        uuid id PK
+        uuid org_id FK
+        uuid user_id FK
+        text type
+        text title
+        text body
+        text link
+        text idempotency_key UK
+        timestamptz read_at
+        timestamptz created_at
+    }
+
+    workflow_rules {
+        uuid id PK
+        uuid org_id FK
+        text name
+        text description
+        workflow_trigger trigger
+        workflow_action action
+        boolean enabled
+        int run_count
+        timestamptz last_run_at
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    activity_events {
+        uuid id PK
+        uuid org_id FK
+        uuid project_id
+        uuid task_id
+        uuid actor_id
+        text type
+        jsonb payload
+        timestamptz created_at
+    }
+
+    audit_logs {
+        uuid id PK
+        uuid org_id FK
+        uuid actor_id
+        text action
+        text entity_type
+        text entity_id
+        jsonb metadata
+        text ip
+        text request_id
+        timestamptz created_at
+    }
+
+    refresh_tokens {
+        uuid id PK
+        uuid user_id FK
+        text token_hash UK
+        uuid family_id
+        timestamptz expires_at
+        timestamptz revoked_at
+        uuid replaced_by_id
+        text user_agent
+        timestamptz created_at
+    }
+
+    job_records {
+        uuid id PK
+        uuid org_id
+        text queue
+        text name
+        text idempotency_key UK
+        jsonb payload
+        job_status status
+        int attempts
+        text last_error
+        timestamptz enqueued_at
+        timestamptz completed_at
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    webhook_events {
+        uuid id PK
+        text provider
+        text event_id
+        text type
+        uuid org_id
+        jsonb payload
+        text status
+        text error
+        timestamptz processed_at
+        timestamptz created_at
+    }
+
+%% Composite unique indexes:
+%% memberships(org_id,user_id), teams(org_id,name)
+%% projects(org_id,key), tasks(project_id,number)
+%% workflow_rules(org_id,trigger,action)
+%% webhook_events(provider,event_id)
+
+%% CHECK constraints:
+%% projects.progress BETWEEN 0 AND 100
+%% tasks.version >= 1
+
+%% Application-managed references without database foreign keys:
+%% activity_events.project_id, task_id, actor_id
+%% audit_logs.actor_id, job_records.org_id, webhook_events.org_id
+%% refresh_tokens.replaced_by_id

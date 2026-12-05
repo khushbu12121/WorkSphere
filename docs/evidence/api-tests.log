@@ -1,0 +1,33 @@
+
+> @worksphere/api@1.0.0 lint
+> eslint src tests
+
+
+> @worksphere/api@1.0.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+No config path provided, using default 'drizzle.config.ts'
+Reading config file '/home/claude/worksphere/apps/api/drizzle.config.ts'
+Everything's fine 🐶🔥
+
+ RUN  v3.2.7 /home/claude/worksphere/apps/api
+
+✔ migrations applied
+ ✓ tests/incidents.test.ts (7 tests) 1724ms
+   ✓ Incident drills & error handling > database latency: slow queries return a safe 503 within the request timeout, then recover  1213ms
+ ✓ tests/auth.test.ts (12 tests) 1369ms
+   ✓ Identity audit events are visible to each tenant's auditors > records login, failed login and logout per organization of the user  541ms
+ ✓ tests/jobs.test.ts (8 tests) 940ms
+ ✓ tests/tasks.test.ts (12 tests) 962ms
+ ✓ tests/rbac.test.ts (10 tests) 899ms
+ ✓ tests/realtime.test.ts (3 tests) 784ms
+   ✓ Real-time updates (Socket.IO) > broadcasts task updates to org members and the assignee notification to the user  354ms
+ ✓ tests/concurrency.test.ts (5 tests) 722ms
+ ✓ tests/workflows.test.ts (6 tests) 672ms
+ ✓ tests/integrations.test.ts (6 tests) 708ms
+ ✓ tests/tenancy.test.ts (9 tests) 697ms
+
+ Test Files  10 passed (10)
+      Tests  78 passed (78)
+   Start at  01:57:46
+   Duration  18.57s (transform 365ms, setup 49ms, collect 7.04s, tests 9.48s, environment 1ms, prepare 358ms)
