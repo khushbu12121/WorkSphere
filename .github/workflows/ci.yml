@@ -141,16 +141,16 @@ jobs:
           DOMAIN=x JWT_ACCESS_SECRET=x DATABASE_URL=x SERVICE_SHARED_SECRET=x S3_ACCESS_KEY=x S3_SECRET_KEY=x WEBHOOK_SECRET=x IMAGE_TAG=ci POSTGRES_USER=x POSTGRES_PASSWORD=x \
             docker compose -f docker-compose.prod.yml config -q
       - name: Build api
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with: { context: apps/api, target: api, push: false, tags: "worksphere-api:ci", cache-from: type=gha, cache-to: "type=gha,mode=max" }
       - name: Build worker
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with: { context: apps/api, target: worker, push: false, tags: "worksphere-worker:ci", cache-from: type=gha }
       - name: Build web
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with: { context: apps/web, push: false, tags: "worksphere-web:ci", cache-from: type=gha, cache-to: "type=gha,mode=max" }
       - name: Build analytics
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with: { context: services/analytics, push: false, tags: "worksphere-analytics:ci", cache-from: type=gha, cache-to: "type=gha,mode=max" }
 
   security:
