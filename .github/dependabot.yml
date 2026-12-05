@@ -1,7 +1,41 @@
 version: 2
+
+multi-ecosystem-groups:
+  application-dependencies:
+    schedule:
+      interval: weekly
+
+  tooling-dependencies:
+    schedule:
+      interval: monthly
+
 updates:
-  - { package-ecosystem: npm, directory: /apps/api, schedule: { interval: weekly }, open-pull-requests-limit: 5 }
-  - { package-ecosystem: npm, directory: /apps/web, schedule: { interval: weekly }, open-pull-requests-limit: 5 }
-  - { package-ecosystem: pip, directory: /services/analytics, schedule: { interval: weekly } }
-  - { package-ecosystem: docker, directory: /apps/api, schedule: { interval: monthly } }
-  - { package-ecosystem: github-actions, directory: /, schedule: { interval: monthly } }
+  - package-ecosystem: npm
+    directory: /apps/api
+    patterns:
+      - "*"
+    multi-ecosystem-group: application-dependencies
+
+  - package-ecosystem: npm
+    directory: /apps/web
+    patterns:
+      - "*"
+    multi-ecosystem-group: application-dependencies
+
+  - package-ecosystem: pip
+    directory: /services/analytics
+    patterns:
+      - "*"
+    multi-ecosystem-group: application-dependencies
+
+  - package-ecosystem: docker
+    directory: /apps/api
+    patterns:
+      - "*"
+    multi-ecosystem-group: tooling-dependencies
+
+  - package-ecosystem: github-actions
+    directory: /
+    patterns:
+      - "*"
+    multi-ecosystem-group: tooling-dependencies
