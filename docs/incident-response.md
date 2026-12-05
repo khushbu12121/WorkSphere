@@ -1,7 +1,7 @@
 # Incident response & capstone
 
 Evidence produced by running the drills against a live local stack: [`evidence/incident-drills.log`](evidence/incident-drills.log)
-(`API=http://localhost:4000 scripts/incident-drills.sh`, stack started with `CHAOS_ENABLED=true`).
+(`API=http://localhost:4016 scripts/incident-drills.sh`, stack started with `CHAOS_ENABLED=true`).
 Automated regression tests: `apps/api/tests/incidents.test.ts`, `jobs.test.ts`, `concurrency.test.ts`, `tenancy.test.ts`, E2E `apps/web/e2e/journeys.spec.ts`.
 
 Fault injection is controlled by a platform admin through `POST /api/v1/admin/chaos` (or the **Platform admin → Incident drills** tab). It is refused unless `CHAOS_ENABLED=true`, is audited, and the state is shared with the worker through Redis.

@@ -1,0 +1,101 @@
+npm warn deprecated har-validator@5.1.5: this library is no longer supported
+npm warn deprecated uuid@3.4.0: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+npm warn deprecated uuid@8.3.2: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+npm warn deprecated @faker-js/faker@5.5.3: Please update to a newer version.
+(node:38008) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+WorkSphere API v1
+
+□ Health
+└ Liveness
+  GET http://localhost:4016/health [200 OK, 820B, 121ms]
+
+└ Readiness
+  GET http://localhost:4016/health/ready [200 OK, 812B, 53ms]
+
+□ Auth
+└ Login
+  POST http://localhost:4016/api/v1/auth/login [200 OK, 1.58kB, 386ms]
+  √  200
+  GET http://localhost:4016/api/v1/me [200 OK, 1.1kB, 28ms]
+
+└ Me
+  GET http://localhost:4016/api/v1/me [200 OK, 1.1kB, 15ms]
+
+□ Organization & team
+└ Current org
+  GET http://localhost:4016/api/v1/org [200 OK, 1.04kB, 20ms]
+
+└ Members
+  GET http://localhost:4016/api/v1/org/members [200 OK, 1.97kB, 19ms]
+
+└ Invitations
+  GET http://localhost:4016/api/v1/org/invitations [200 OK, 839B, 20ms]
+
+└ Teams
+  GET http://localhost:4016/api/v1/teams [200 OK, 1.64kB, 45ms]
+
+□ Projects
+└ List (paginated, search)
+  GET http://localhost:4016/api/v1/projects?page=1&pageSize=10&search=web [200 OK, 1.38kB, 42ms]
+  √  page meta
+
+□ Tasks
+└ List (filter + sort)
+  GET http://localhost:4016/api/v1/tasks?status=IN_PROGRESS&sort=-priority&pageSize=20 [200 OK, 5.09kB, 35ms]
+
+□ Workflows & notifications
+└ Workflow rules
+  GET http://localhost:4016/api/v1/workflows [200 OK, 3.27kB, 26ms]
+
+└ Notifications (unread)
+  GET http://localhost:4016/api/v1/notifications?unread=true [200 OK, 897B, 30ms]
+
+└ Unread count
+  GET http://localhost:4016/api/v1/notifications/unread-count [200 OK, 849B, 22ms]
+
+□ Dashboard & analytics
+└ Dashboard
+  GET http://localhost:4016/api/v1/dashboard [200 OK, 8.53kB, 79ms]
+
+└ Project health (FastAPI)
+  GET http://localhost:4016/api/v1/analytics/projects [200 OK, 2.98kB, 100ms]
+
+└ Team workload (FastAPI)
+  GET http://localhost:4016/api/v1/analytics/workload [200 OK, 1.98kB, 40ms]
+
+└ Productivity (FastAPI)
+  GET http://localhost:4016/api/v1/analytics/productivity?days=56 [200 OK, 2.45kB, 51ms]
+
+□ Audit (owner/auditor)
+└ Audit log
+  GET http://localhost:4016/api/v1/audit-logs?page=1&pageSize=25 [200 OK, 10.66kB, 269ms]
+
+└ Audit CSV export
+  GET http://localhost:4016/api/v1/audit-logs/export.csv [200 OK, 8.25kB, 33ms]
+
+□ Integrations
+└ Organization calendar (.ics)
+  GET http://localhost:4016/api/v1/calendar/export.ics [200 OK, 19.26kB, 93ms]
+
+┌─────────────────────────┬───────────────────┬───────────────────┐
+│                         │          executed │            failed │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│              iterations │                 1 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│                requests │                21 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│            test-scripts │                 3 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│      prerequest-scripts │                 0 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│              assertions │                 2 │                 0 │
+├─────────────────────────┴───────────────────┴───────────────────┤
+│ total run duration: 3.1s                                        │
+├─────────────────────────────────────────────────────────────────┤
+│ total data received: 58.78kB (approx)                           │
+├─────────────────────────────────────────────────────────────────┤
+│ average response time: 72ms [min: 15ms, max: 386ms, s.d.: 89ms] │
+└─────────────────────────────────────────────────────────────────┘

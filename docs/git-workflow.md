@@ -1,6 +1,6 @@
 # Git & engineering collaboration (Assessment 10)
 
-> **Honest status:** per the project instructions no Git repository was initialised, no commits/branches were created and nothing was pushed. This assessment's *history-based* evidence (meaningful commit history, PRs, resolved conflicts, branch protection screenshots) must be produced by you when you put the code into the designated GitHub repository. Everything that can be prepared as files is included and ready.
+> **Current status (2026-12-05):** Public repository `https://github.com/khushbu12121/WorkSphere` is active. Four verified main-branch commits exist (`c4aa173`, `f479f44`, `039591c`, `607edbd`). GitHub CI for `607edbd` passed all six jobs. Feature-branch review, branch protection and conflict-resolution evidence remain pending. Production deployment is intentionally not performed.
 
 ## Prepared in this repository
 | File | Purpose |
