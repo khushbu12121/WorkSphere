@@ -92,6 +92,7 @@ jobs:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/worksphere
       REDIS_URL: redis://localhost:6379
       CHAOS_ENABLED: "true"
+      SERVICE_SHARED_SECRET: ci-only-worksphere-service-secret-2026
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v4
@@ -109,11 +110,48 @@ jobs:
         run: node dist/db/migrate.js && node dist/db/seed.js
       - name: Start services
         run: |
-          (cd services/analytics && nohup uvicorn worksphere_analytics.api.main:app --port 8000 > /tmp/analytics.log 2>&1 &)
+          set -euo pipefail
+
+          export PYTHONPATH="$GITHUB_WORKSPACE/services/analytics"
+
+          echo "Starting FastAPI analytics..."
+          python -m uvicorn worksphere_analytics.api.main:app --host 127.0.0.1 --port 8000 > /tmp/analytics.log 2>&1 &
+          ANALYTICS_PID=$!
+          echo "$ANALYTICS_PID" > /tmp/analytics.pid
+
+          echo "Starting Express API, worker and Next.js..."
           (cd apps/api && nohup node dist/server.js > /tmp/api.log 2>&1 &)
           (cd apps/api && nohup node dist/jobs/worker.js > /tmp/worker.log 2>&1 &)
           (cd apps/web && nohup npx next start -p 3000 > /tmp/web.log 2>&1 &)
-          npx --yes wait-on -t 90000 http://localhost:4000/health/ready http://localhost:8000/ready http://localhost:3000/login
+
+          echo "Waiting for analytics readiness..."
+          ready=false
+
+          for attempt in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:8000/ready > /tmp/analytics-ready.json; then
+              cat /tmp/analytics-ready.json
+              ready=true
+              break
+            fi
+
+            if ! kill -0 "$ANALYTICS_PID" 2>/dev/null; then
+              echo "Analytics process exited unexpectedly."
+              cat /tmp/analytics.log
+              exit 1
+            fi
+
+            sleep 2
+          done
+
+          if [ "$ready" != "true" ]; then
+            echo "Analytics readiness timed out. Diagnostic logs:"
+            cat /tmp/analytics.log
+            curl -i http://127.0.0.1:8000/ready || true
+            exit 1
+          fi
+
+          echo "Waiting for API and frontend readiness..."
+          npx --yes wait-on -t 90000 http://localhost:4000/health/ready http://localhost:3000/login
       - name: Playwright
         working-directory: apps/web
         run: npx playwright test
