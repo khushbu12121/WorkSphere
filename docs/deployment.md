@@ -3,7 +3,7 @@
 Per project instructions nothing was deployed, no images were published, no domains or cloud resources were created. Everything below is ready for you to run.
 
 ## 1. Target
-One Linux VM (2 vCPU / 4 GB is enough for the demo), Docker Engine + Compose v2, DNS `A` record `worksphere.example.com → VM IP`, ports 80/443 open, 22 restricted to your IP. PostgreSQL, Redis and MinIO are **not** published to the host (internal network `backend` is `internal: true`).
+One Linux VM (2 vCPU / 4 GB is enough for the demo), Docker Engine + Compose v2, DNS `A` record `worksphere.example.com → VM IP`, ports 80/443 open, 22 restricted to your IP. PostgreSQL, Redis and S3-compatible object storage are **not** published to the host (internal network `backend` is `internal: true`).
 
 ## 2. First-time setup
 ```bash

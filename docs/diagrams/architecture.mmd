@@ -12,9 +12,9 @@ flowchart TB
     ANA["analytics (FastAPI)<br/>project health · workload · cycle time<br/>HMAC service auth · streaming CSV package"]
   end
   subgraph Data["Data tier (private network)"]
-    PG[("PostgreSQL 16<br/>system of record")]
+    PG[("PostgreSQL 17 local / 16 CI<br/>system of record")]
     RD[("Redis 7<br/>queues · pub/sub")]
-    S3[("MinIO / S3<br/>attachments")]
+    S3[("Silo (S3-compatible)<br/>attachments")]
   end
   EXT["SMTP provider · billing sandbox webhooks · calendar clients (.ics)"]
   UI -->|HTTPS| NGX --> WEB

@@ -12,9 +12,9 @@ Sources: [`diagrams/architecture.mmd`](diagrams/architecture.mmd), [`diagrams/er
 | `apps/api` | Express 4 + TypeScript (modular monolith), Drizzle ORM, Zod, Socket.IO, BullMQ producer | **Primary business API and system-of-record owner.** Auth, RBAC, tenancy, projects/tasks, workflow engine, notifications, audit, integrations, OpenAPI. | **Yes – all business entities** |
 | `apps/api` (worker entrypoint) | BullMQ worker | Notifications, email, overdue reminders, analytics snapshots; retries, dead-letter, outbox sweeper. Same codebase, separate process/image. | Writes `notifications`, `job_records` |
 | `services/analytics` | FastAPI, Pydantic, Python 3.12 | Stateless analytics: project health, workload, productivity, cycle/lead time, delivery. Reusable streaming CSV package `worksphere_analytics.processing`. | **No** — receives tenant-scoped snapshots from the API; never stores business data |
-| PostgreSQL 16 | | System of record | — |
+| PostgreSQL 17 (local Compose) / PostgreSQL 16 (CI) | | System of record | — |
 | Redis 7 | | BullMQ queues, realtime pub/sub relay, shared drill state | Ephemeral only |
-| MinIO / S3 | | Attachment objects (keys prefixed `orgId/taskId/…`) | Binary blobs |
+| Silo (S3-compatible; local runtime) | | Attachment objects (keys prefixed `orgId/taskId/…`) | Binary blobs |
 
 ## 2. Express module layout (Assessment 02)
 
